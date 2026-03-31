@@ -1,0 +1,29 @@
+networks:
+   sandbox-network:
+    driver: bridge
+
+services:
+  proxy:
+    image: ${DOCKER_REGISTRY-}testtask
+    container_name: testtask
+    build:
+      context: .
+      dockerfile: TestTask/Dockerfile
+    ports:
+     - '55555:8080'
+    networks:
+     - sandbox-network  
+    depends_on:
+     - testtask-db
+
+  testtask-db:
+   image: postgres:latest
+   container_name: testtask-db
+   environment:
+    - POSTGRES_DB=main
+    - POSTGRES_USER=postgres
+    - POSTGRES_PASSWORD=password
+   ports:
+    - 5432:5432
+   networks:
+    - sandbox-network
